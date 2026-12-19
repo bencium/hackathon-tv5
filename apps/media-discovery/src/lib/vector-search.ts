@@ -44,7 +44,6 @@ export function getVectorDb(): InstanceType<typeof VectorDB> {
   if (!db) {
     db = new VectorDB({
       dimensions: EMBEDDING_DIMENSIONS,
-      maxElements: MAX_ELEMENTS,
       storagePath: STORAGE_PATH,
     });
     console.log(`✅ VectorDb initialized with ${EMBEDDING_DIMENSIONS} dimensions`);
@@ -233,13 +232,16 @@ export async function searchByEmbedding(
   const results = await database.search({
     vector: queryEmbedding,
     k: k * 2, // Get more results to filter
-    threshold,
   });
 
   // Apply post-search filtering (ruvector doesn't have built-in metadata filtering)
   type SearchResultItem = { id: string; score: number; metadata: Record<string, unknown> };
   let filtered: SearchResultItem[] = (results as SearchResultItem[]).filter(
-    (r) => r.metadata && typeof r.metadata === 'object' && 'contentId' in r.metadata
+    (r) =>
+      r.score >= threshold &&
+      r.metadata &&
+      typeof r.metadata === 'object' &&
+      'contentId' in r.metadata
   );
 
   if (filter?.mediaType) {

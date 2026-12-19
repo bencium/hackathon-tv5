@@ -277,7 +277,6 @@ async function main() {
   console.log('Initializing RuVector database...');
   const db = new VectorDB({
     dimensions: EMBEDDING_DIMENSIONS,
-    maxElements: 100000,
     storagePath: STORAGE_PATH,
   });
 
